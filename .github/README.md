@@ -1,7 +1,7 @@
 # `.github/` — cognition Leaf Repository Automation
 
 > GitHub automation directory for the **cognition** leaf repository of
-> [agent-linux (AirymaxOS)](https://atomgit.com/openairymax/agent-linux).
+> [agentrt-linux (AirymaxOS)](https://atomgit.com/openairymax/agentrt-linux).
 
 Copyright (c) 2025-2026 SPHARX Ltd. All Rights Reserved.
 
@@ -26,8 +26,8 @@ cognition/.github/
 
 | Workflow | Jobs | Relevance to cognition |
 |----------|------|-------------------------|
-| `mgmt-verify.yml` | `file-integrity` + `orchestrate-leaf-ci` | Verifies the `cognition/` submodule dir exists; aggregates this repo's CI status |
-| `sc-verify.yml` | `sc-validate` + `sc-trigger-and-await` | Guards `cognition_types.h` (`[SC]` 10 core headers); creates agentrt mirror PR on changes |
+| `mgmt-orchestrator.yml` | `file-integrity` + `orchestrate-leaf-ci` | Verifies the `cognition/` submodule dir exists; aggregates this repo's CI status |
+| `sc-dual-ci.yml` | `sc-validate` + `sc-trigger-and-await` | Guards `cognition_types.h` (`[SC]` 10 core headers); creates agentrt mirror PR on changes |
 | `nightly.yml` | `nightly-test-suite` + `nightly-revert-or-budget` | 72h soak exercises the CoreLoopThree kthread and LLM scheduling; chaos (CPU hotplug) |
 | `release.yml` | `build-and-sign` + `publish-release` | `syft cognition/` SBOM; signed release artifacts |
 
@@ -36,6 +36,12 @@ cognition/.github/
 - Add leaf-local workflows for CoreLoopThree kthread tests, Thinkdual mode
   coverage, Wasm 3.0 runtime unit tests, and token-efficiency benchmarks; keep
   each workflow ≤ 2 jobs.
+- Thinkdual mode coverage is enforced today by the management repository's
+  `cognition-verify` workflow (gate `ci/gates/cognition-thinkdual.sh`); the
+  policy fixture and the documented boundary score must move together.
+- The three-phase cognitive loop is covered by the `cogflow` job of the same
+  workflow (gate `ci/gates/cognition-flow.sh`); plan fixtures, compensation
+  accounting and the L1 memory contract must change together.
 - `[SC]` header `cognition_types.h` lives at
   `kernel/include/uapi/linux/airymax/cognition_types.h` — single physical source, no
   duplicates (OS-IRON-014).

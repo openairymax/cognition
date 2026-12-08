@@ -1,7 +1,7 @@
 # 贡献指南 - cognition 子仓（认知子系统）
 
-> **治理依据**：[`docs/docs-linux/50-engineering-standards/07-maintainers-and-governance.md`](https://github.com/openairymax/docs/blob/main/AirymaxOS/50-engineering-standards/07-maintainers-and-governance.md)
-> **开发流程**：[`docs/docs-linux/50-engineering-standards/05-development-process.md`](https://github.com/openairymax/docs/blob/main/AirymaxOS/50-engineering-standards/05-development-process.md)
+> **治理依据**：[`docs/AirymaxOS/50-engineering-standards/07-maintainers-and-governance.md`](https://github.com/openairymax/docs/blob/main/AirymaxOS/50-engineering-standards/07-maintainers-and-governance.md)
+> **开发流程**：[`docs/AirymaxOS/50-engineering-standards/05-development-process.md`](https://github.com/openairymax/docs/blob/main/AirymaxOS/50-engineering-standards/05-development-process.md)
 
 Copyright (c) 2025-2026 SPHARX Ltd. All Rights Reserved.
 
@@ -22,7 +22,7 @@ cognition 子仓负责 AirymaxOS 的全部认知功能，包括：
 
 ### IRON-9 主层
 
-- `[IND]`：全部组件均为 agent-linux 专属实现
+- `[IND]`：全部组件均为 agentrt-linux 专属实现
 
 ## 2. 开发环境要求
 

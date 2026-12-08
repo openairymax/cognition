@@ -1,12 +1,12 @@
 **Language:** English | [简体中文](README_zh.md)
 
-# cognition — agent-linux (AirymaxOS) Cognition
+# cognition — agentrt-linux (AirymaxOS) Cognition
 
 [![Version](https://img.shields.io/badge/version-0.1.1-5a6b7e)](https://atomgit.com/openairymax/cognition)
 [![License](https://img.shields.io/badge/license-AGPL--3.0+Apache--2.0-4a90d9)](LICENSE)
 
-> Cognition subsystem of [agent-linux (AirymaxOS)](https://atomgit.com/openairymax/agent-linux) — the AI Agent Operating System.
-> One of the 8 leaf repositories aggregated by the [agent-linux](https://atomgit.com/openairymax/agent-linux) management repo.
+> Cognition subsystem of [agentrt-linux (AirymaxOS)](https://atomgit.com/openairymax/agentrt-linux) — the AI Agent Operating System.
+> One of the 8 leaf repositories aggregated by the [agentrt-linux](https://atomgit.com/openairymax/agentrt-linux) management repo.
 > Reuses and extends the Airymax `coreloopthree` (and `frameworks`) module for OS-level cognition.
 
 Copyright (c) 2025-2026 SPHARX Ltd. All Rights Reserved.
@@ -16,7 +16,7 @@ Copyright (c) 2025-2026 SPHARX Ltd. All Rights Reserved.
 ## Positioning
 
 The **cognition** leaf repository is the cognition engine subsystem of
-agent-linux (AirymaxOS). It runs CoreLoopThree as a kernel thread (kthread)
+agentrt-linux (AirymaxOS). It runs CoreLoopThree as a kernel thread (kthread)
 implementing the three-in-one cognition–action–memory loop, embeds a Wasm 3.0
 runtime for agent logic, schedules LLM inference with token-aware energy
 efficiency (Thinkdual), and isolates hyper-node agent execution inside Cupolas
@@ -55,7 +55,7 @@ cognition/
 ```
 
 Design documents and reference distribution specifications are maintained in the
-`docs/docs-linux/` directory of the umbrella documentation repository.
+`docs/AirymaxOS/` directory of the umbrella documentation repository.
 
 ## CI Status
 
@@ -63,8 +63,8 @@ Cognition changes are governed by management-repository workflows (each ≤ 2 jo
 
 | Workflow | Jobs | Applies to cognition via |
 |----------|------|----------------------------|
-| `mgmt-verify.yml` | `file-integrity` + `orchestrate-leaf-ci` | Verifies the `cognition/` submodule dir; aggregates this repo's CI status |
-| `sc-verify.yml` | `sc-validate` + `sc-trigger-and-await` | Guards `cognition_types.h` in the `[SC]` 10 core headers; triggers agentrt mirror PR on changes |
+| `mgmt-orchestrator.yml` | `file-integrity` + `orchestrate-leaf-ci` | Verifies the `cognition/` submodule dir; aggregates this repo's CI status |
+| `sc-dual-ci.yml` | `sc-validate` + `sc-trigger-and-await` | Guards `cognition_types.h` in the `[SC]` 10 core headers; triggers agentrt mirror PR on changes |
 | `nightly.yml` | `nightly-test-suite` (72h soak exercises the cognition loop) + `nightly-revert-or-budget` | Nightly cron |
 | `release.yml` | `build-and-sign` (SBOM scan of `cognition/`) + `publish-release` | Release tag |
 
@@ -78,8 +78,8 @@ repository's own `.github/workflows/`.
 - **Commit prefix**: `cognition:`.
 - **Code style**: C — tab-8, 80 cols (`.clang-format`); Rust — `cargo fmt`
   (4-space); run `make format-check`.
-- **`[SC]` changes**: edits to `cognition_types.h` require dual CI (agent-linux
-  `sc-verify.yml` + agentrt mirror PR) and L1+L3 approval per OS-IRON-014.
+- **`[SC]` changes**: edits to `cognition_types.h` require dual CI (agentrt-linux
+  `sc-dual-ci.yml` + agentrt mirror PR) and L1+L3 approval per OS-IRON-014.
 - **Function prefix**: `airy_*` (not legacy `airymaxos_*`).
 
 ## Upstream & Downstream
