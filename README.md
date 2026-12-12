@@ -2,12 +2,12 @@
 
 # cognition — agentrt-linux (AirymaxOS) Cognition
 
-[![Version](https://img.shields.io/badge/version-0.1.1-5a6b7e)](https://atomgit.com/openairymax/cognition)
+[![Version](https://img.shields.io/badge/version-0.0.5-5a6b7e)](https://atomgit.com/openairymax/cognition)
 [![License](https://img.shields.io/badge/license-AGPL--3.0+Apache--2.0-4a90d9)](LICENSE)
 
 > Cognition subsystem of [agentrt-linux (AirymaxOS)](https://atomgit.com/openairymax/agentrt-linux) — the AI Agent Operating System.
-> One of the 8 leaf repositories aggregated by the [agentrt-linux](https://atomgit.com/openairymax/agentrt-linux) management repo.
-> Reuses and extends the Airymax `coreloopthree` (and `frameworks`) module for OS-level cognition.
+> One of the leaf repositories aggregated by the [agentrt-linux](https://atomgit.com/openairymax/agentrt-linux) management repo.
+> Shares the `cognition_types.h` contract with the Airymax `coreloopthree` model.
 
 Copyright (c) 2025-2026 SPHARX Ltd. All Rights Reserved.
 
@@ -15,31 +15,38 @@ Copyright (c) 2025-2026 SPHARX Ltd. All Rights Reserved.
 
 ## Positioning
 
-The **cognition** leaf repository is the cognition engine subsystem of
-agentrt-linux (AirymaxOS). It runs CoreLoopThree as a kernel thread (kthread)
-implementing the three-in-one cognition–action–memory loop, embeds a Wasm 3.0
-runtime for agent logic, schedules LLM inference with token-aware energy
-efficiency (Thinkdual), and isolates hyper-node agent execution inside Cupolas
-sandboxes.
+The **cognition** leaf repository holds the cognitive loop of AirymaxOS. In
+0.0.5 the loop runs in user space: `airy-cogflow` drives percept → think →
+act as a sequence of events, and `airy-thinkdual` decides FAST or SLOW from
+one complexity score and one policy table.
+
+A kernel-side kthread loop is **not** part of 0.0.5. The kernel exports no
+symbols to out-of-tree modules, so such a module could only fabricate its own
+input events; it has been removed rather than kept as a placeholder. The
+criteria for bringing it back are written down in
+[Documentation/coreloopthree.md](Documentation/coreloopthree.md) §2–§3.
 
 ## Core Responsibilities
 
-- **CoreLoopThree kthread** — three-in-one cognition–action–memory loop running as a kernel thread.
-- **Thinkdual** — dual-track thinking mode for fast vs. deep reasoning.
-- **Wasm 3.0** runtime for portable, sandboxed, near-native agent logic.
-- **LLM scheduling** with token-aware batching and priority policies.
-- **Token energy efficiency** optimizing tokens-per-joule across heterogeneous accelerators.
-- **Hyper-node sandbox** delegating agent isolation to the `security` subsystem.
-- **`[SC]` contribution** — owns the `cognition_types.h` shared-contract header
-  (single physical source under `kernel/include/uapi/linux/airymax/`).
+- **Cognition Flow** (`flow/`) — percept/think/act event loop; System 1
+  single-node fast path, System 2 plan, guard, execute, compensate, memory,
+  feedback; binary `airy-cogflow`.
+- **Thinkdual** (`thinkdual/`) — complexity score, mode decision and policy
+  thresholds; binary `airy-thinkdual`.
+- **`[SC]` consumer** — reads `cognition_types.h` (phase, mode and policy
+  enums) from its single physical host under
+  `kernel/include/uapi/linux/airymax/`.
 
-## Relationship with Airymax `coreloopthree` + `frameworks`
+LLM inference scheduling, GPU/NPU dispatch and Wasm sandboxes are not
+implemented in this repository and are out of 0.0.5 scope.
 
-The cognition leaf repo reuses and extends the `coreloopthree` and `frameworks`
-modules from the Airymax runtime platform. The three-loop cognition model, agent
-framework abstractions and Wasm runtime are shared between the user-space runtime
-(`agentrt`) and the OS-level cognition engine, ensuring architectural homology
-with no adaptation layer.
+## Relationship with Airymax `coreloopthree`
+
+The three-phase model, the mode enums and the policy vocabulary are shared
+with the user-space `coreloopthree` of the Airymax runtime through
+`cognition_types.h`, so both sides read the same contract. The
+implementation here is independent: no code is copied from the runtime, and
+mode thresholds live in one place (`td_policy.c`).
 
 ## Document & File List
 
@@ -47,45 +54,43 @@ with no adaptation layer.
 cognition/
 ├── README.md           # This file (English)
 ├── README_zh.md        # Chinese translation
+├── CONTRIBUTING.md     # Duties, build, style, review
+├── Documentation/      # coreloopthree, cognition-flow, thinkdual
+├── flow/               # airy-cogflow
+├── thinkdual/          # airy-thinkdual
 ├── LICENSE             # AGPL-3.0 + Apache-2.0 dual license
 ├── NOTICE              # Copyright, trademark and third-party notices
-├── .gitignore
+├── MAINTAINERS
 └── .github/
-    └── README.md       # GitHub automation for this leaf repo
 ```
-
-Design documents and reference distribution specifications are maintained in the
-`docs/AirymaxOS/` directory of the umbrella documentation repository.
 
 ## CI Status
 
-Cognition changes are governed by management-repository workflows (each ≤ 2 jobs):
+Cognition changes are covered by two paths:
 
-| Workflow | Jobs | Applies to cognition via |
-|----------|------|----------------------------|
-| `mgmt-orchestrator.yml` | `file-integrity` + `orchestrate-leaf-ci` | Verifies the `cognition/` submodule dir; aggregates this repo's CI status |
-| `sc-dual-ci.yml` | `sc-validate` + `sc-trigger-and-await` | Guards `cognition_types.h` in the `[SC]` 10 core headers; triggers agentrt mirror PR on changes |
-| `nightly.yml` | `nightly-test-suite` (72h soak exercises the cognition loop) + `nightly-revert-or-budget` | Nightly cron |
-| `release.yml` | `build-and-sign` (SBOM scan of `cognition/`) + `publish-release` | Release tag |
-
-Language-level CI (C kthread, Rust/Wasm runtime) is delegated to this leaf
-repository's own `.github/workflows/`.
+| Path | Scope |
+|------|-------|
+| management-repository workflows | submodule integrity, `[SC]` dual CI, nightly soak, release SBOM |
+| `ci/ci.sh cognition-flow` | builds both binaries with `-Werror`, runs ctest, exercises FAST/SLOW paths and the guard rules |
 
 ## Development Guide
 
-- **Branch**: `feature/official-hubs-01` (the management repo stays on `main`).
 - **DCO**: every commit must be `Signed-off-by` (`git commit -s`).
-- **Commit prefix**: `cognition:`.
-- **Code style**: C — tab-8, 80 cols (`.clang-format`); Rust — `cargo fmt`
-  (4-space); run `make format-check`.
-- **`[SC]` changes**: edits to `cognition_types.h` require dual CI (agentrt-linux
-  `sc-dual-ci.yml` + agentrt mirror PR) and L1+L3 approval per OS-IRON-014.
-- **Function prefix**: `airy_*` (not legacy `airymaxos_*`).
+- **Commit prefix**: `cognition:`; `cognition: cf:` and `cognition: td:` for
+  the two components.
+- **Code style**: C — tab-8, 80 cols (`.clang-format`); the `cognition-flow`
+  gate builds both binaries with `-Werror` and runs their ctest suites.
+- **`[SC]` changes**: edits to `cognition_types.h` require dual CI
+  (agentrt-linux `sc-dual-ci.yml` + agentrt mirror PR) and L1+L3 approval per
+  OS-IRON-014.
+- **Function prefix**: `airy_*`.
 
 ## Upstream & Downstream
 
-- **Upstream** — `kernel` (kthread, sched_tac, io_uring); `memory` (tiered CXL/PMEM for LLM serving and KV-cache); Airymax `coreloopthree` + `frameworks`.
-- **Downstream** — `services` (exposes cognition capabilities to user space); agent applications built on the cognition engine.
+- **Upstream** — `kernel` (`cognition_types.h`, phase-notify syscall 551);
+  `memory` (L1 memory writes from the act phase).
+- **Downstream** — `services` (exposes the loop to user space); agent
+  applications built on the cognition engine.
 
 ## License
 

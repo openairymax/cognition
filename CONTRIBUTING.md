@@ -11,14 +11,16 @@ License: GPL-2.0-only
 
 ## 1. 子仓职责
 
-cognition 子仓负责 AirymaxOS 的全部认知功能，包括：
+cognition 子仓负责 AirymaxOS 的认知循环，0.0.5 只有两个组件：
 
-- **CoreLoopThree**（`coreloopthree/`）：三阶段认知循环（PERCEPTION→THINKING→ACTION）
-- **Thinkdual**（`thinkdual/`）：双模式推理（SYSTEM1_FAST / SYSTEM2_SLOW）
-- **LLM 推理调度**（`llm/`）：PREFILL/DECODE/SPECULATIVE
-- **计算加速**（`compute-accel/`）：GPU（drm_sched）/ NPU 调度
-- **Wasm 沙箱**（`wasm-sandbox/`）：Wasm 运行时 + 隔离
-- **kthread 通信**（`kthread/`）：kfifo + wait_event_interruptible
+- **Cognition Flow**（`flow/`）：三阶段认知循环（percept → think → act），
+  System 1 快路径与 System 2 慢路径，产物 `airy-cogflow`
+- **Thinkdual**（`thinkdual/`）：复杂度评分与模式判定，产物
+  `airy-thinkdual`
+
+三阶段模型与内核侧 kthread 的关系见
+[Documentation/coreloopthree.md](Documentation/coreloopthree.md)：0.0.5
+不提供内核侧循环，循环的实现位置是用户态。
 
 ### IRON-9 主层
 
@@ -26,31 +28,33 @@ cognition 子仓负责 AirymaxOS 的全部认知功能，包括：
 
 ## 2. 开发环境要求
 
-- **C 标准**：GNU C11（内核模块 kthread）
+- **C 标准**：GNU C11
 - **编译器**：gcc ≥ 11 或 clang ≥ 14
-- **内核**：Linux 6.6+（kthread 内核模块构建）
-- **内核头**：通过 `-I../kernel/include` 引用 [SC] 头文件
+- **构建系统**：CMake ≥ 3.16
+- **内核头**：通过 `-idirafter ../kernel/include/uapi` 引用 [SC] 头文件
 
 ### [SC] 头文件引用约束（OS-IRON-014）
 
 - [SC] 头文件**唯一物理宿主**：`../kernel/include/uapi/linux/airymax/`
-- 本子仓通过 `-I` 引用，**禁止物理副本**
-- Kbuild 配置：
-  ```makefile
-  ccflags-y += -I$(src)/../kernel/include
-  ccflags-y += -I$(src)/../kernel/include/uapi/linux
+- 本子仓按 `<linux/airymax/...>` 引用，**禁止物理副本**：
+  ```cmake
+  target_compile_options(<target> PRIVATE
+      -idirafter "${CMAKE_CURRENT_SOURCE_DIR}/../kernel/include/uapi")
   ```
+  `-idirafter` 把源码树排在系统目录之后，`linux/types.h` 等仍取系统
+  副本，避免与 `__EXPORTED_HEADERS__` 的约束冲突。
 
 ## 3. 构建命令
 
 ```bash
-# 从子仓根目录构建（需要内核源码树或 build 目录）
-cd cognition
-make -C /lib/modules/$(uname -r)/build M=$(pwd) modules
-
-# 构建产物
-#   coreloopthree/airy_clt.ko
+cmake -S cognition/flow      -B build-flow
+cmake -S cognition/thinkdual -B build-td
+cmake --build build-flow
+cmake --build build-td
 ```
+
+两个产物：`airy-cogflow`（`flow/`）与 `airy-thinkdual`（`thinkdual/`）。
+数据面与守卫由门禁 `cognition-flow` 覆盖，不另设本地脚本。
 
 ## 4. 代码规范
 
@@ -97,10 +101,8 @@ Signed-off-by: Your Name <your.email@example.com>
 | 前缀 | 范围 |
 |------|------|
 | `cognition:` | cognition/ 子仓整体 |
-| `cognition: clt:` | CoreLoopThree |
-| `cognition: td:` | Thinkdual |
-| `cognition: llm:` | LLM 推理调度 |
-| `cognition: wasm:` | Wasm 沙箱 |
+| `cognition: cf:` | Cognition Flow 三相循环 |
+| `cognition: td:` | Thinkdual 评分与模式判定 |
 
 ## 6. 分支策略
 
@@ -110,14 +112,14 @@ Signed-off-by: Your Name <your.email@example.com>
 ## 7. 测试要求
 
 - **OS-STD-TEST-***：所有变更必须包含或更新测试
-- 单元测试：随代码放在各组件目录
-- 集成测试：在 `tests-linux/` 子仓
-- 认知类型测试：见 `tests-linux/unit/test_cognition_types.c`
+- 单元测试：随组件放在 `flow/tests/`、`thinkdual/tests/`，由 ctest 驱动
+- 数据面与守卫：由门禁 `ci/ci.sh cognition-flow` 覆盖
 
 ## 8. 审查流程
 
 1. 向 `feature/official-hubs-01` 提交 PR
-2. CI 运行：SSoT 校验 + Kbuild 构建 + sparse 检查 + 测试
+2. CI 运行：SSoT 校验 + CMake 构建（`-Werror`）+ ctest + 门禁
+   `cognition-flow`
 3. 至少一名维护者审批
 4. Squash-merge
 

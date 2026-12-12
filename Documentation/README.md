@@ -1,6 +1,8 @@
 # cognition 子仓文档索引
 
-> **子仓定位**：AirymaxOS 认知子系统 —— CoreLoopThree 三阶段 + Thinkdual 双模式 + LLM 调度 + Wasm 沙箱 + GPU/NPU 调度。
+> **子仓定位**：AirymaxOS 认知循环 —— 三相事件循环（用户态）+ Thinkdual
+> 双模式判定。0.0.5 不提供内核侧 kthread 循环，判据见
+> [coreloopthree.md](coreloopthree.md) §2。
 
 Copyright (c) 2025-2026 SPHARX Ltd. All Rights Reserved.
 
@@ -14,18 +16,14 @@ License: GPL-2.0-only
 
 | 文档 | 说明 |
 |------|------|
-| [coreloopthree.md](coreloopthree.md) | CoreLoopThree 三阶段设计 |
-| [thinkdual.md](thinkdual.md) | Thinkdual 双模式设计 |
+| [coreloopthree.md](coreloopthree.md) | 三阶段模型与内核侧移出判据 |
+| [cognition-flow.md](cognition-flow.md) | 三相事件循环与双系统分支 |
+| [thinkdual.md](thinkdual.md) | Thinkdual 评分与模式判定 |
 
-### 待编写文档（0.1.1 → 1.0.1）
+### 不在本版范围
 
-| 文档 | 说明 | 计划版本 |
-|------|------|---------|
-| `gpu-npu-sched.md` | GPU/NPU 调度设计 | 0.1.1 |
-| `llm-sched.md` | LLM 推理调度（PREFILL/DECODE/SPECULATIVE） | 0.1.1 |
-| `wasm-sandbox.md` | Wasm 沙箱设计 | 1.0.1 |
-| `kthread-comm.md` | kthread 通信基础设施 | 1.0.1 |
-| `q16-fixedpoint.md` | Q16.16 定点数运算 | 1.0.1 |
+LLM 推理调度、GPU/NPU 调度、Wasm 沙箱在本仓内没有对应目录与实现，
+不在 0.0.5 范围。文档随实现同批提交，不预先占位。
 
 ## 相关文档
 
