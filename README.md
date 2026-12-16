@@ -60,8 +60,7 @@ cognition/
 ├── thinkdual/          # airy-thinkdual
 ├── LICENSE             # AGPL-3.0 + Apache-2.0 dual license
 ├── NOTICE              # Copyright, trademark and third-party notices
-├── MAINTAINERS
-└── .github/
+└── MAINTAINERS
 ```
 
 ## CI Status

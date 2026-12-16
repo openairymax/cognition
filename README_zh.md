@@ -55,8 +55,7 @@ cognition/
 ├── thinkdual/          # airy-thinkdual
 ├── LICENSE             # AGPL-3.0 + Apache-2.0 双许可证
 ├── NOTICE              # 版权、商标与第三方声明
-├── MAINTAINERS
-└── .github/
+└── MAINTAINERS
 ```
 
 ## 上下游依赖
